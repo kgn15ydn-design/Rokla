@@ -18,14 +18,15 @@ jobs:
         shell: powershell
         run: |
           $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-          & $csc /target:winexe /optimize+ `
-            /out:Rokla.exe `
-            /win32icon:native/windows/rokla-winter.ico `
-            /resource:native/windows/rokla-regular.ico,rokla-regular.ico `
-            /resource:native/windows/rokla-winter.ico,rokla-winter.ico `
-            /reference:System.Windows.Forms.dll `
-            /reference:System.Drawing.dll `
-            native/windows/RoklaWin.cs
+          & $csc /nologo /target:winexe /optimize+ `
+            "/out:Rokla.exe" `
+            "/win32icon:native\windows\rokla-winter.ico" `
+            "/resource:native\windows\rokla-regular.ico,rokla-regular.ico" `
+            "/resource:native\windows\rokla-winter.ico,rokla-winter.ico" `
+            "/reference:System.Windows.Forms.dll" `
+            "/reference:System.Drawing.dll" `
+            "native\windows\RoklaWin.cs"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Compress-Archive -Path Rokla.exe -DestinationPath Rokla-Windows.zip -Force
 
       - name: Upload Windows artifact
@@ -55,7 +56,7 @@ jobs:
 
       - name: Build Rokla APK
         working-directory: native/android
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
